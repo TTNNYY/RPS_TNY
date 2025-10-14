@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 TNY Bot - ورق حجر مقص</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #16213e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(255, 0, 128, 0.1) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            background: rgba(15, 15, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7),
+                        0 0 50px rgba(0, 255, 255, 0.15),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            width: 95%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+            letter-spacing: 2px;
+        }
+
+        .bot-intro {
+            color: #00d9ff;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .bot-icon {
+            font-size: 2.5em;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .name-input-section {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .name-prompt {
+            color: #00d9ff;
+            font-size: 2em;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #playerNameInput {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 15px;
+            padding: 20px 30px;
+            font-size: 1.5em;
+            color: #fff;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+            outline: none;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        #playerNameInput:focus {
+            border-color: rgba(0, 255, 255, 0.9);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        #playerNameInput::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .score-card {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(255, 0, 128, 0.1));
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .score-card:hover {
+            border-color: rgba(0, 255, 255, 0.4);
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.2);
+        }
+
+        .score-label {
+            color: #aaa;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .score-value {
+            color: #00d9ff;
+            font-size: 3.5em;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.8);
+            font-family: 'Courier New', monospace;
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            min-height: 300px;
+        }
+
+        .player-section, .bot-section {
+            flex: 1;
+            text-align: center;
+        }
+
+        .section-title {
+            color: #fff;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .choices-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            font-size: 3em;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            border-color: rgba(0, 255, 255, 0.8);
+            box-shadow: 0 15px 40px rgba(0, 255, 255, 0.4);
+        }
+
+        .choice-btn:hover::before {
+            width: 200%;
+            height: 200%;
+        }
+
+        .choice-btn:active {
+            transform: scale(0.95);
+        }
+
+        .choice-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .display-choice {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(255, 0, 128, 0.2));
+            border: 3px solid rgba(0, 255, 255, 0.5);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6em;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+                        inset 0 0 30px rgba(0, 255, 255, 0.2);
+            animation: slideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotateY(180deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateY(0deg);
+            }
+        }
+
+        .vs-divider {
+            font-size: 3em;
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            align-self: center;
+        }
+
+        .result-message {
+            text-align: center;
+            margin: 40px 0;
+            min-height: 100px;
+        }
+
+        .result-text {
+            color: #fff;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 30px currentColor;
+            animation: resultPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes resultPop {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-win { color: #00ff88; }
+        .result-lose { color: #ff0055; }
+        .result-draw { color: #ffaa00; }
+
+        .bot-comment {
+            color: #00d9ff;
+            font-size: 1.5em;
+            font-style: italic;
+            animation: fadeSlideIn 0.8s ease;
+        }
+
+        @keyframes fadeSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00d9ff, #0099cc);
+            border: none;
+            border-radius: 15px;
+            padding: 18px 45px;
+            color: #fff;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff0080, #cc0066);
+            box-shadow: 0 10px 30px rgba(255, 0, 128, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 15px 40px rgba(255, 0, 128, 0.6);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .thinking {
+            color: #ffaa00;
+            font-size: 1.5em;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .game-area {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .vs-divider {
+                transform: rotate(90deg);
+            }
+            
+            .choices-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            
+            .choice-btn {
+                padding: 20px;
+                font-size: 2em;
+            }
+            
+            .display-choice {
+                width: 150px;
+                height: 150px;
+                font-size: 4em;
+            }
+
+            #playerNameInput {
+                width: 90%;
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة إدخال الاسم -->
+    <div id="nameInputScreen" class="container">
+        <div class="header">
+            <h1>🎮 ROCK PAPER SCISSORS</h1>
+            <div class="bot-intro">
+                <span class="bot-icon">🤖</span>
+                <span>VS TNY BOT</span>
+            </div>
+        </div>
+
+        <div class="name-input-section">
+            <div class="name-prompt">👤 شنو سميتك؟</div>
+            <input type="text" id="playerNameInput" placeholder="دخل سميتك هنا..." 
+                   onkeypress="if(event.key === 'Enter') startGame()">
+            <div>
+                <button class="btn" onclick="startGame()">
+                    🎮 إبدا اللعب
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة اللعبة -->
+    <div id="gameScreen" class="container hidden">
+        <div class="header">
+            <h1>🎮 ROCK PAPER SCISSORS</h1>
+            <div class="bot-intro">
+                <span class="bot-icon">🤖</span>
+                <span>VS TNY BOT</span>
+            </div>
+        </div>
+
+        <div class="scoreboard">
+            <div class="score-card">
+                <div class="score-label">👤 <span id="playerNameDisplay">أنت</span></div>
+                <div class="score-value" id="playerScore">0</div>
+            </div>
+            <div class="score-card">
+                <div class="score-label">🤖 TNY</div>
+                <div class="score-value" id="botScore">0</div>
+            </div>
+        </div>
+
+        <div id="choicePhase">
+            <div class="section-title" style="text-align: center; margin-bottom: 30px;">اختر خيارك</div>
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; max-width: 600px; margin: 0 auto;">
+                <button class="choice-btn" onclick="playerChoose('rock')" style="flex: 0 0 150px;">
+                    <span>🪨</span>
+                    <div style="font-size: 0.3em; color: #fff; margin-top: 10px; position: relative; z-index: 2;">حجر</div>
+                </button>
+                <button class="choice-btn" onclick="playerChoose('paper')" style="flex: 0 0 150px;">
+                    <span>📄</span>
+                    <div style="font-size: 0.3em; color: #fff; margin-top: 10px; position: relative; z-index: 2;">ورق</div>
+                </button>
+                <button class="choice-btn" onclick="playerChoose('scissors')" style="flex: 0 0 150px;">
+                    <span>✂️</span>
+                    <div style="font-size: 0.3em; color: #fff; margin-top: 10px; position: relative; z-index: 2;">مقص</div>
+                </button>
+            </div>
+        </div>
+
+        <div id="battlePhase" class="hidden">
+            <div class="game-area">
+                <div class="player-section">
+                    <div class="section-title" id="playerNameBattle">أنت</div>
+                    <div class="display-choice" id="playerDisplay"></div>
+                </div>
+
+                <div class="vs-divider">VS</div>
+
+                <div class="bot-section">
+                    <div class="section-title">TNY BOT</div>
+                    <div class="display-choice" id="botDisplay">
+                        <span class="thinking">🤔</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-message" id="resultMessage"></div>
+
+            <div class="action-buttons">
+                <button class="btn" onclick="nextRound()">جولة جديدة</button>
+                <button class="btn btn-secondary" onclick="resetGame()">إعادة اللعب</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let playerScore = 0;
+        let botScore = 0;
+        let currentPlayerChoice = null;
+        let playerName = '';
+
+        const choices = {
+            rock: { emoji: '🪨', name: 'حجر' },
+            paper: { emoji: '📄', name: 'ورق' },
+            scissors: { emoji: '✂️', name: 'مقص' }
+        };
+
+        const botComments = {
+            win: [
+                '😎 هادي كانت سهلة!',
+                '🤖 BOT TNY ما كيخسرش!',
+                '💪 واحد صفر ليا!',
+                '🔥 أنا الملك ديال اللعبة!',
+                '🎯 كنت عارف شنو غادي تختار!'
+            ],
+            lose: [
+                '😅 معلييييييكش لعب',
+                '🤔 هادي كانت حظ فقط!',
+                '😤 المرة الجاية غنربح!',
+                '🎯 كنت غادي نختار واحد آخر!',
+                '👏 لعبة مزيانة، معترف!'
+            ],
+            draw: [
+                '🤝 تعادل! نلعبو مرة أخرى',
+                '😮 نفس الاختيار؟ شنو هاد التخاطر!',
+                '🔄 واحد المرة أخرى إذن',
+                '🎲 الحظ مشترك هنا!',
+                '🤯 ما صدقتش! نفس الاختيار!'
+            ]
+        };
+
+        function startGame() {
+            const nameInput = document.getElementById('playerNameInput').value.trim();
+            
+            if (nameInput === '') {
+                alert('⚠️ دخل سميتك من فضلك!');
+                document.getElementById('playerNameInput').focus();
+                return;
+            }
+            
+            playerName = nameInput;
+            document.getElementById('playerNameDisplay').textContent = playerName;
+            document.getElementById('playerNameBattle').textContent = playerName;
+            
+            document.getElementById('nameInputScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+        }
+
+        function playerChoose(choice) {
+            currentPlayerChoice = choice;
+            
+            document.getElementById('choicePhase').classList.add('hidden');
+            document.getElementById('battlePhase').classList.remove('hidden');
+            
+            document.getElementById('playerDisplay').innerHTML = choices[choice].emoji;
+            
+            setTimeout(() => {
+                botMakesChoice();
+            }, 1500);
+        }
+
+        function botMakesChoice() {
+            const choiceKeys = Object.keys(choices);
+            const botChoice = choiceKeys[Math.floor(Math.random() * choiceKeys.length)];
+            
+            document.getElementById('botDisplay').innerHTML = choices[botChoice].emoji;
+            
+            setTimeout(() => {
+                showResult(currentPlayerChoice, botChoice);
+            }, 800);
+        }
+
+        function determineWinner(player, bot) {
+            if (player === bot) return 'draw';
+            
+            if (
+                (player === 'rock' && bot === 'scissors') ||
+                (player === 'paper' && bot === 'rock') ||
+                (player === 'scissors' && bot === 'paper')
+            ) {
+                return 'win';
+            }
+            return 'lose';
+        }
+
+        function getRandomComment(type) {
+            const comments = botComments[type];
+            return comments[Math.floor(Math.random() * comments.length)];
+        }
+
+        function showResult(playerChoice, botChoice) {
+            const result = determineWinner(playerChoice, botChoice);
+            const resultDiv = document.getElementById('resultMessage');
+            
+            let resultText = '';
+            let resultClass = '';
+            let comment = '';
+            
+            if (result === 'win') {
+                resultText = `🎉 ${playerName} فزتي!`;
+                resultClass = 'result-win';
+                comment = getRandomComment('lose');
+                playerScore++;
+                document.getElementById('playerScore').textContent = playerScore;
+            } else if (result === 'lose') {
+                resultText = '😢 خسرتي!';
+                resultClass = 'result-lose';
+                comment = getRandomComment('win');
+                botScore++;
+                document.getElementById('botScore').textContent = botScore;
+            } else {
+                resultText = '🤝 تعادل!';
+                resultClass = 'result-draw';
+                comment = getRandomComment('draw');
+            }
+            
+            resultDiv.innerHTML = `
+                <div class="result-text ${resultClass}">${resultText}</div>
+                <div class="bot-comment">🤖 TNY: ${comment}</div>
+            `;
+        }
+
+        function nextRound() {
+            document.getElementById('battlePhase').classList.add('hidden');
+            document.getElementById('choicePhase').classList.remove('hidden');
+            document.getElementById('resultMessage').innerHTML = '';
+            document.getElementById('botDisplay').innerHTML = '<span class="thinking">🤔</span>';
+            currentPlayerChoice = null;
+        }
+
+        function resetGame() {
+            playerScore = 0;
+            botScore = 0;
+            document.getElementById('playerScore').textContent = '0';
+            document.getElementById('botScore').textContent = '0';
+            nextRound();
+        }
+    </script>
+</body>
+</html>
